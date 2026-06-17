@@ -1,6 +1,6 @@
 ---
 name: frontend-quality-loop
-description: Use when developing, auditing, or improving a frontend whose page feels slow, visually dated, inconsistent, cluttered, unpolished, or when reviewing feedback from a frontend quality loop run to improve future agent behavior
+description: Use when developing, auditing, or improving a frontend whose page feels slow, visually dated, inconsistent, cluttered, unpolished, needs first-use dependency setup, or when reviewing feedback from a frontend quality loop run to improve future agent behavior
 ---
 
 # Frontend Quality Loop
@@ -8,6 +8,45 @@ description: Use when developing, auditing, or improving a frontend whose page f
 ## Overview
 
 Coordinate existing diagnostic, design, implementation, and verification skills so frontend work happens in the right order. Use this as the orchestration layer, then load the named specialist skills when each phase begins.
+
+## Dependency Preflight
+
+Run this before the main loop when the user is using this skill for the first time, explicitly asks to check setup, or a required sub-skill is unavailable. Do not run network checks on every invocation.
+
+Use `/home/yuuki/.agents/skills/frontend-quality-loop/.preflight-ok` as the local preflight marker when this skill is installed in the default user skill directory. Treat the marker as valid only when its `dependency_hash` matches the dependency list below. If the marker is valid, do not ask the user to confirm dependency setup again. Recheck only when the marker is missing, the dependency hash changed, the user asks to recheck, or a needed skill is missing at runtime.
+
+Required skills:
+
+- `systematic-debugging`: root-cause analysis for slow loads, hangs, jank, failed builds, and unexpected behavior. Source: installed agent skill.
+- `verification-before-completion`: final evidence gate before claiming completion. Source: installed agent skill.
+- `frontend-design`: substantial visual design and redesign work. Source: `https://github.com/anthropics/skills`, skill `frontend-design`.
+- `web-design-guidelines`: visual, UX, accessibility, responsiveness, and production-polish audits. Source: `https://github.com/vercel-labs/agent-skills`, skill `web-design-guidelines`.
+
+Optional plugin skills:
+
+- `vercel-plugin:vercel-react-best-practices`: React and Next.js performance guidance. Source: Vercel plugin.
+- `vercel-plugin:nextjs` or `vercel-plugin:next-best-practices`: Next.js routing, Server Components, caching, data loading, images, and fonts. Source: Vercel plugin.
+- `vercel-plugin:shadcn`: shadcn/ui composition and implementation guidance. Source: Vercel plugin.
+
+If any required skill is missing, report the missing skill name, why it matters, source repository or plugin, current GitHub stars or skills.sh install signal when network access is available, and the install command. Do not write star counts into this skill; fetch them when reporting. Do not install automatically. Ask once before installing, and make the question cover all missing skills.
+
+After successful dependency setup, write a JSON marker:
+
+```json
+{
+  "version": 1,
+  "dependency_hash": "frontend-quality-loop-required-v1",
+  "checked_at": "YYYY-MM-DD",
+  "skills": {
+    "systematic-debugging": "present",
+    "verification-before-completion": "present",
+    "frontend-design": "present",
+    "web-design-guidelines": "present"
+  }
+}
+```
+
+If the user declines installation, continue with a degraded plan and name the skipped capabilities. If new skills were installed, tell the user to restart Codex to pick up new skills.
 
 ## Loop
 
