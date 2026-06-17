@@ -1,0 +1,6 @@
+interface:
+  display_name: "Frontend Quality Loop"
+  short_description: "Coordinate frontend quality skills"
+  default_prompt: "Use $frontend-quality-loop to audit and improve this frontend."
+policy:
+  allow_implicit_invocation: true
